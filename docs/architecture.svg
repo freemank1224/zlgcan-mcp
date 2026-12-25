@@ -1,0 +1,249 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1700" font-family="'Microsoft YaHei','PingFang SC','Noto Sans SC',sans-serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <marker id="arRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#DC2626"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="1240" height="1700" fill="#FFFFFF"/>
+  <text x="620" y="46" text-anchor="middle" font-size="22" font-weight="bold" fill="#0F172A">ZLG USB-CAN MCP Server — 功能架构与调用流程</text>
+  <text x="620" y="72" text-anchor="middle" font-size="13" fill="#64748B">零依赖纯标准库 · v1.0.0 · 25 个 can_* 工具 · Python 3.10+ 64位 · Windows</text>
+
+  <!-- 1. AI Agent -->
+  <rect x="200" y="94" width="840" height="66" rx="10" fill="#EEF2FF" stroke="#6366F1" stroke-width="1.5"/>
+  <text x="620" y="121" text-anchor="middle" font-size="17" font-weight="bold" fill="#3730A3">AI Agent（任意 MCP 客户端）</text>
+  <text x="620" y="143" text-anchor="middle" font-size="13" fill="#64748B">Claude Code · Cursor · Claude Desktop · 自研 Agent</text>
+
+  <line x1="620" y1="160" x2="620" y2="184" stroke="#475569" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- 2. transport -->
+  <rect x="200" y="186" width="840" height="48" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-dasharray="5,3"/>
+  <text x="620" y="206" text-anchor="middle" font-size="13.5" fill="#334155">stdio 传输 · 换行分隔 JSON-RPC 2.0</text>
+  <text x="620" y="224" text-anchor="middle" font-size="12" fill="#64748B">stdout = 纯协议（ASCII 安全）· stderr = 日志 · 中文 GBK 控制台兼容</text>
+
+  <line x1="620" y1="234" x2="620" y2="256" stroke="#475569" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- 3. McpServer -->
+  <rect x="90" y="258" width="1060" height="92" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+  <text x="110" y="284" font-size="16" font-weight="bold" fill="#065F46">mcp_server.py — McpServer（stdio JSON-RPC 服务器）</text>
+  <text x="110" y="307" font-size="13" fill="#334155">initialize → capabilities + instructions（内置逆向分析工作流）· ping · tools/list · tools/call</text>
+  <text x="110" y="328" font-size="12.5" fill="#64748B">错误映射：未知方法 -32601 · 坏 JSON -32700 · 未知工具 -32602 · 工具运行错误 → isError=true（Agent 可读）</text>
+
+  <line x1="620" y1="350" x2="620" y2="372" stroke="#475569" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- 4. tools -->
+  <rect x="90" y="374" width="1060" height="228" rx="10" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.5"/>
+  <text x="110" y="398" font-size="16" font-weight="bold" fill="#1D4ED8">tools.py — 25 个 can_* 工具（每个带 JSON Schema inputSchema + 实现分派）</text>
+
+  <rect x="110" y="410" width="330" height="82" rx="8" fill="#FFFFFF" stroke="#93C5FD"/>
+  <text x="124" y="432" font-size="13.5" font-weight="bold" fill="#1E3A8A">诊断 ×2</text>
+  <text x="124" y="452" font-size="12" fill="#475569">can_sdk_info（DLL 体检＋修复提示）</text>
+  <text x="124" y="470" font-size="12" fill="#475569">can_get_bitrates（SJA1000 / FD 波特率表）</text>
+
+  <rect x="450" y="410" width="330" height="82" rx="8" fill="#FFFFFF" stroke="#93C5FD"/>
+  <text x="464" y="432" font-size="13.5" font-weight="bold" fill="#1E3A8A">设备 ×4</text>
+  <text x="464" y="452" font-size="12" fill="#475569">can_open_device（50+ 型号，type 3/4/20/41…）</text>
+  <text x="464" y="470" font-size="12" fill="#475569">can_get_device_info · can_list_devices · can_close_device</text>
+
+  <rect x="790" y="410" width="330" height="82" rx="8" fill="#FFFFFF" stroke="#93C5FD"/>
+  <text x="804" y="432" font-size="13.5" font-weight="bold" fill="#1E3A8A">通道 ×7</text>
+  <text x="804" y="452" font-size="12" fill="#475569">can_init_channel（自动选波特率实现）</text>
+  <text x="804" y="470" font-size="12" fill="#475569">read_frames(seq增量) · capture · get_status</text>
+  <text x="804" y="488" font-size="12" fill="#475569">can_clear_buffer · reset · close · list_channels</text>
+
+  <rect x="110" y="502" width="330" height="82" rx="8" fill="#FFFFFF" stroke="#FCA5A5"/>
+  <text x="124" y="524" font-size="13.5" font-weight="bold" fill="#B91C1C">发送 ×4　［三重安全闸 ▼见下］</text>
+  <text x="124" y="546" font-size="12" fill="#475569">can_transmit（--allow-tx ＋ confirm 缺一拒发）</text>
+  <text x="124" y="564" font-size="12" fill="#475569">periodic start/stop/list（周期发送任务）</text>
+
+  <rect x="450" y="502" width="330" height="82" rx="8" fill="#FFFFFF" stroke="#93C5FD"/>
+  <text x="464" y="524" font-size="13.5" font-weight="bold" fill="#1E3A8A">分析 ×3</text>
+  <text x="464" y="546" font-size="12" fill="#475569">can_analyze（计数器 / CRC候选 / 复用 / UDS）</text>
+  <text x="464" y="564" font-size="12" fill="#475569">can_save_log · can_load_log（candump/csv/json）</text>
+
+  <rect x="790" y="502" width="330" height="82" rx="8" fill="#FFFFFF" stroke="#D8B4FE"/>
+  <text x="804" y="524" font-size="13.5" font-weight="bold" fill="#7E22CE">DBC ×4（可选）</text>
+  <text x="804" y="546" font-size="12" fill="#475569">can_dbc_load · messages · decode · encode</text>
+  <text x="804" y="564" font-size="12" fill="#475569">需 pip install cantools；未装→诚实报错＋提示</text>
+
+  <line x1="350" y1="602" x2="350" y2="628" stroke="#475569" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="620" y1="602" x2="620" y2="628" stroke="#475569" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="870" y1="602" x2="870" y2="628" stroke="#475569" stroke-width="1.5" marker-end="url(#ar)" stroke-dasharray="4,3"/>
+
+  <!-- 5. core -->
+  <rect x="90" y="630" width="1060" height="216" rx="10" fill="#FFFDF7" stroke="#E2C48D"/>
+
+  <rect x="110" y="646" width="490" height="182" rx="8" fill="#FFF7ED" stroke="#F59E0B" stroke-width="1.5"/>
+  <text x="126" y="670" font-size="14.5" font-weight="bold" fill="#9A3412">device_manager.py — DeviceManager（核心调度）</text>
+  <text x="126" y="692" font-size="12.5" fill="#431407">设备/通道登记 · device_id / channel_id 稳定句柄</text>
+  <text x="126" y="711" font-size="12.5" fill="#431407">采集线程 ×N（每通道一个，10ms 轮询→按可用数精确取帧）</text>
+  <text x="126" y="730" font-size="12.5" fill="#431407">环形缓冲 deque(10000) · 每通道单调 seq → after_seq 增量读</text>
+  <text x="126" y="749" font-size="12.5" fill="#431407">周期发送任务 · 发送三重安全闸（▼见右下面板）</text>
+  <text x="126" y="768" font-size="12.5" fill="#431407">后端统一接口（鸭子类型：zlgcan / controlcan / simulated）</text>
+  <text x="126" y="800" font-size="11.5" fill="#9A3412">帧模型：{seq, t, id, id_hex, ext, dlc, data(hex), t_dev_us, rtr, fd, brs, dir}</text>
+
+  <rect x="620" y="646" width="510" height="108" rx="8" fill="#F0FDFA" stroke="#14B8A6" stroke-width="1.5"/>
+  <text x="636" y="670" font-size="14.5" font-weight="bold" fill="#0F766E">analysis.py — 逆向分析引擎</text>
+  <text x="636" y="692" font-size="12.5" fill="#134E4A">逐 ID 周期 / 抖动 / Hz · 逐字节变化掩码</text>
+  <text x="636" y="711" font-size="12.5" fill="#134E4A">滚动计数器（+1 mod 256/16）· CRC-8 候选（SAE J1850 等 6 变体）</text>
+  <text x="636" y="730" font-size="12.5" fill="#134E4A">多路复用 / UDS / ASCII 提示 · candump/csv/json 日志 IO</text>
+  <text x="636" y="746" font-size="11" fill="#0F766E">只吃 Frame 列表 → 在线采集与日志文件同一套算法</text>
+
+  <rect x="110" y="786" width="490" height="44" rx="8" fill="#F1F5F9" stroke="#94A3B8"/>
+  <text x="126" y="804" font-size="12.5" font-weight="bold" fill="#334155">types.py — 共享数据模型</text>
+  <text x="126" y="822" font-size="12" fill="#475569">Frame / TxFrame / ChannelInitConfig · SJA1000/FD 波特率表 · 50+ 设备类型表</text>
+
+  <rect x="620" y="786" width="510" height="44" rx="8" fill="#FAF5FF" stroke="#A855F7"/>
+  <text x="636" y="804" font-size="12.5" font-weight="bold" fill="#7E22CE">dbc.py — DBC 支持（可选依赖）</text>
+  <text x="636" y="822" font-size="12" fill="#475569">.dbc 加载/解码/编码/消息清单 · cantools 未装时给出安装提示</text>
+
+  <!-- dashed: capture feeds analysis -->
+  <line x1="600" y1="700" x2="620" y2="700" stroke="#14B8A6" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#ar)"/>
+  <text x="596" y="694" text-anchor="end" font-size="10.5" fill="#0F766E">喂帧</text>
+
+  <line x1="620" y1="846" x2="620" y2="866" stroke="#475569" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- 6. backends -->
+  <rect x="90" y="868" width="1060" height="118" rx="10" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="110" y="892" font-size="14.5" font-weight="bold" fill="#334155">后端层（--lib auto 兜底链：zlgcan → controlcan → simulated，任何一环失败自动降级，服务器永不白屏）</text>
+
+  <rect x="110" y="904" width="330" height="66" rx="8" fill="#ECFDF5" stroke="#10B981" stroke-width="1.5"/>
+  <text x="126" y="927" font-size="13.5" font-weight="bold" fill="#065F46">zlgcan.py — ZCAN_* 统一接口</text>
+  <text x="126" y="947" font-size="12" fill="#475569">CAN ＋ CAN FD · 首选（本机已验证真机连通）</text>
+
+  <rect x="450" y="904" width="330" height="66" rx="8" fill="#FFFFFF" stroke="#94A3B8"/>
+  <text x="464" y="927" font-size="13.5" font-weight="bold" fill="#334155">controlcan.py — VCI_* 传统接口</text>
+  <text x="464" y="947" font-size="12" fill="#475569">仅经典 CAN · 需 VC++2008 x86 运行库</text>
+
+  <rect x="790" y="904" width="330" height="66" rx="8" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.5"/>
+  <text x="806" y="927" font-size="13.5" font-weight="bold" fill="#92400E">simulated.py — 虚拟 USBCAN-II</text>
+  <text x="806" y="947" font-size="12" fill="#475569">无硬件演示 / 全流程测试 · 内置车辆风格流量</text>
+
+  <line x1="620" y1="986" x2="620" y2="1010" stroke="#475569" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- 7. vendor -->
+  <rect x="90" y="1012" width="1060" height="106" rx="10" fill="#F8FAFC" stroke="#64748B" stroke-dasharray="6,3"/>
+  <text x="110" y="1036" font-size="14.5" font-weight="bold" fill="#334155">厂商运行库 sdk\（来自你设备的官方驱动包，随设备使用）</text>
+
+  <rect x="110" y="1048" width="300" height="52" rx="8" fill="#FFFFFF" stroke="#64748B"/>
+  <text x="260" y="1070" text-anchor="middle" font-size="13.5" font-weight="bold" fill="#0F172A">zlgcan.dll（x64）</text>
+  <text x="260" y="1089" text-anchor="middle" font-size="11" fill="#64748B">ctypes WinDLL(stdcall) 直接调用</text>
+
+  <line x1="410" y1="1074" x2="440" y2="1074" stroke="#475569" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <rect x="445" y="1048" width="685" height="52" rx="8" fill="#FFFFFF" stroke="#64748B"/>
+  <text x="461" y="1070" font-size="12.5" fill="#334155">kerneldlls\USBCAN.dll（USBCAN-I/II）· USBCANFD.dll · … ＋ dll_cfg.ini ＋ devices_property\</text>
+  <text x="461" y="1089" font-size="11" fill="#64748B">本机已装 VC90 运行库，USBCAN.dll 可加载（WinError 14001 → 装 VC++2008 运行库即修复）</text>
+
+  <line x1="620" y1="1118" x2="620" y2="1140" stroke="#475569" stroke-width="1.5" marker-end="url(#ar)"/>
+
+  <!-- 8. hardware -->
+  <rect x="380" y="1142" width="480" height="58" rx="10" fill="#0F172A"/>
+  <text x="620" y="1166" text-anchor="middle" font-size="15" font-weight="bold" fill="#F8FAFC">USB-CAN 硬件 · USBCAN-II（固件 V10.06，本机真机已验证）</text>
+  <text x="620" y="1187" text-anchor="middle" font-size="12" fill="#94A3B8">⇄ CAN 总线（listen_only 模式只听不发，0 帧且 bus_off = 总线上无其他节点，属正常）</text>
+
+  <!-- 9. sequence strip -->
+  <text x="90" y="1250" font-size="15" font-weight="bold" fill="#0F172A">典型调用时序（①→⑫ 即 AI Agent 的默认执行顺序，与服务器内置 instructions 一致）</text>
+
+  <g>
+    <rect x="90" y="1264" width="170" height="70" rx="8" fill="#FFFFFF" stroke="#94A3B8"/>
+    <text x="102" y="1286" font-size="12.5" font-weight="bold" fill="#0F172A">① initialize</text>
+    <text x="102" y="1304" font-size="11" fill="#64748B">握手 · 拿到内置工作流</text>
+    <text x="102" y="1320" font-size="11" fill="#64748B">与 25 工具清单</text>
+    <text x="266" y="1304" text-anchor="middle" font-size="13" fill="#475569">▸</text>
+
+    <rect x="268" y="1264" width="170" height="70" rx="8" fill="#FFFFFF" stroke="#94A3B8"/>
+    <text x="280" y="1286" font-size="12.5" font-weight="bold" fill="#0F172A">③ can_sdk_info</text>
+    <text x="280" y="1304" font-size="11" fill="#64748B">环境体检：DLL 可加载性</text>
+    <text x="280" y="1320" font-size="11" fill="#64748B">＋每条 Windows 错误修复提示</text>
+    <text x="444" y="1304" text-anchor="middle" font-size="13" fill="#475569">▸</text>
+
+    <rect x="446" y="1264" width="170" height="70" rx="8" fill="#FFFFFF" stroke="#94A3B8"/>
+    <text x="458" y="1286" font-size="12.5" font-weight="bold" fill="#0F172A">④ can_open_device</text>
+    <text x="458" y="1304" font-size="11" fill="#64748B">type 4 = USBCAN-II</text>
+    <text x="458" y="1320" font-size="11" fill="#64748B">→ device_id=1＋固件/序列号</text>
+    <text x="622" y="1304" text-anchor="middle" font-size="13" fill="#475569">▸</text>
+
+    <rect x="624" y="1264" width="170" height="70" rx="8" fill="#FFFFFF" stroke="#F59E0B"/>
+    <text x="636" y="1286" font-size="12.5" font-weight="bold" fill="#9A3412">⑤ can_init_channel</text>
+    <text x="636" y="1304" font-size="11" fill="#64748B">listen_only 500k 先听不动</text>
+    <text x="636" y="1320" font-size="11" fill="#64748B">→ 通道 id＋启动采集线程</text>
+    <text x="800" y="1304" text-anchor="middle" font-size="13" fill="#475569">▸</text>
+
+    <rect x="802" y="1264" width="170" height="70" rx="8" fill="#FFFFFF" stroke="#94A3B8"/>
+    <text x="814" y="1286" font-size="12.5" font-weight="bold" fill="#0F172A">⑥ can_capture / read_frames</text>
+    <text x="814" y="1304" font-size="11" fill="#64748B">after_seq 增量拉帧</text>
+    <text x="814" y="1320" font-size="11" fill="#64748B">记下 last_seq 续传</text>
+    <text x="978" y="1304" text-anchor="middle" font-size="13" fill="#475569">▸</text>
+
+    <rect x="980" y="1264" width="170" height="70" rx="8" fill="#FFFFFF" stroke="#94A3B8"/>
+    <text x="992" y="1286" font-size="12.5" font-weight="bold" fill="#0F172A">⑦ can_analyze</text>
+    <text x="992" y="1304" font-size="11" fill="#64748B">周期 / 计数器 / CRC候选</text>
+    <text x="992" y="1320" font-size="11" fill="#64748B">复用 / UDS / ASCII 提示</text>
+    <text x="1155" y="1304" text-anchor="middle" font-size="12" fill="#475569">▼换行</text>
+  </g>
+
+  <g>
+    <rect x="90" y="1344" width="170" height="70" rx="8" fill="#FFFFFF" stroke="#94A3B8"/>
+    <text x="102" y="1366" font-size="12.5" font-weight="bold" fill="#0F172A">⑧ can_save_log</text>
+    <text x="102" y="1384" font-size="11" fill="#64748B">.log(candump) / .csv / .json</text>
+    <text x="102" y="1400" font-size="11" fill="#64748B">三种格式无损往返</text>
+    <text x="266" y="1384" text-anchor="middle" font-size="13" fill="#475569">▸</text>
+
+    <rect x="268" y="1344" width="170" height="70" rx="8" fill="#FFFFFF" stroke="#94A3B8"/>
+    <text x="280" y="1366" font-size="12.5" font-weight="bold" fill="#7E22CE">⑨ can_dbc_*（可选）</text>
+    <text x="280" y="1384" font-size="11" fill="#64748B">can_dbc_load → decode</text>
+    <text x="280" y="1400" font-size="11" fill="#64748B">信号物理量直接解码</text>
+    <text x="444" y="1384" text-anchor="middle" font-size="13" fill="#475569">▸</text>
+
+    <rect x="446" y="1344" width="170" height="70" rx="8" fill="#FFFFFF" stroke="#FCA5A5"/>
+    <text x="458" y="1366" font-size="12.5" font-weight="bold" fill="#B91C1C">⑩ can_transmit ✱</text>
+    <text x="458" y="1384" font-size="11" fill="#64748B">须过三重安全闸</text>
+    <text x="458" y="1400" font-size="11" fill="#64748B">（--allow-tx＋confirm）</text>
+    <text x="622" y="1384" text-anchor="middle" font-size="13" fill="#475569">▸</text>
+
+    <rect x="624" y="1344" width="170" height="70" rx="8" fill="#FFFFFF" stroke="#94A3B8"/>
+    <text x="636" y="1366" font-size="12.5" font-weight="bold" fill="#0F172A">⑪ can_get_status</text>
+    <text x="636" y="1384" font-size="11" fill="#64748B">SJA1000 寄存器解码</text>
+    <text x="636" y="1400" font-size="11" fill="#64748B">REC/TEC · 错误码捕获 · 节点态</text>
+    <text x="800" y="1384" text-anchor="middle" font-size="13" fill="#475569">▸</text>
+
+    <rect x="802" y="1344" width="170" height="70" rx="8" fill="#FFFFFF" stroke="#94A3B8"/>
+    <text x="814" y="1366" font-size="12.5" font-weight="bold" fill="#0F172A">⑫ can_close_channel</text>
+    <text x="814" y="1384" font-size="11" fill="#64748B">→ can_close_device</text>
+    <text x="814" y="1400" font-size="11" fill="#64748B">ResetCAN → CloseDevice</text>
+    <text x="978" y="1384" text-anchor="middle" font-size="13" fill="#475569">▸</text>
+
+    <rect x="980" y="1344" width="170" height="70" rx="8" fill="#F8FAFC" stroke="#CBD5E1"/>
+    <text x="992" y="1366" font-size="12.5" font-weight="bold" fill="#334155">② tools/list</text>
+    <text x="992" y="1384" font-size="11" fill="#64748B">25 个 can_* 工具</text>
+    <text x="992" y="1400" font-size="11" fill="#64748B">＋JSON Schema（顺序任意）</text>
+  </g>
+
+  <text x="90" y="1440" font-size="11" fill="#94A3B8">✱ 发送默认完全禁用：未加 --allow-tx 时即使 Agent 误调用也会被服务端拒绝，总线上不会出现任何帧</text>
+
+  <!-- 10. two mini panels -->
+  <rect x="90" y="1456" width="545" height="196" rx="10" fill="#F8FAFC" stroke="#94A3B8"/>
+  <text x="106" y="1480" font-size="13.5" font-weight="bold" fill="#334155">采集线程内部循环（每通道独立 · 不丢帧的关键）</text>
+  <text x="106" y="1504" font-size="12" fill="#334155">▸ loop 每 10ms → ZCAN_GetReceiveNum(CAN, CANFD)</text>
+  <text x="106" y="1524" font-size="12" fill="#334155">▸ n = 0 → 继续轮询（从不 wait_time=-1 长阻塞）</text>
+  <text x="106" y="1544" font-size="12" fill="#334155">▸ n &gt; 0 → ZCAN_Receive 按精确可用数取 n 条</text>
+  <text x="106" y="1564" font-size="12" fill="#334155">▸ Frame：seq++ · 主机时钟 t · 设备时间戳 t_dev_us</text>
+  <text x="106" y="1584" font-size="12" fill="#334155">▸ 写入环形缓冲 deque(10000)（满则淘汰最旧）</text>
+  <text x="106" y="1604" font-size="12" fill="#0F766E">▸ 读侧：can_read_frames(after_seq) 只取 seq &gt; after_seq → 断点续传不重不漏</text>
+  <text x="106" y="1624" font-size="12" fill="#334155">▸ 同一缓冲供 can_capture / can_analyze / can_save_log 消费</text>
+
+  <rect x="655" y="1456" width="495" height="196" rx="10" fill="#FEF2F2" stroke="#DC2626"/>
+  <text x="671" y="1480" font-size="13.5" font-weight="bold" fill="#B91C1C">发送三重安全闸（全部通过才会上总线）</text>
+  <text x="671" y="1504" font-size="12" fill="#334155">闸❶ 服务器带 --allow-tx 启动？　否 → 服务端硬拒绝（默认状态）</text>
+  <text x="671" y="1524" font-size="12" fill="#334155">闸❷ 本次调用 confirm=true？　　　否 → 拒绝并提示需确认</text>
+  <text x="671" y="1544" font-size="12" fill="#334155">闸❸ 通道 mode ≠ listen_only？　 listen_only → 物理上只听不发</text>
+  <text x="671" y="1564" font-size="12" fill="#334155">闸❹ 帧校验：id 范围 / 长度≤8(FD≤64) / dlc / hex → 非法逐条报错</text>
+  <text x="671" y="1584" font-size="12" fill="#334155">✔ ZCAN_Transmit（type 0 正常 / 1 单发 / 2 自发自收 / 3 单发自收）</text>
+  <text x="671" y="1604" font-size="12" fill="#334155">✔ 返回 sent 计数 ＋ 回显帧（loopback 模式下可回读验证）</text>
+
+  <text x="90" y="1682" font-size="11.5" fill="#94A3B8">详细 Mermaid 源版见 docs/ARCHITECTURE.md · 分发包 dist/zlgcan-mcp-1.0.0.zip · 真机冒烟：open→info→listen_only 采集→status→关闭（零发送）2026-12-22</text>
+</svg>

@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "zlg-can": {
+      "command": "C:\\Path\\To\\Python312\\python.exe",
+      "args": [
+        "-I",
+        "C:\\Path\\To\\zlgcan-mcp\\run_server.py",
+        "--dll-dir",
+        "C:\\Path\\To\\zlgcan-mcp\\sdk"
+      ]
+    }
+  }
+}

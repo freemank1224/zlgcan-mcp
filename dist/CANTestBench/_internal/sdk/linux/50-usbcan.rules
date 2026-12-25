@@ -1,0 +1,6 @@
+# ZLG USBCAN (0471:1200) — allow ordinary users to open the device without sudo.
+# Install with:
+#   sudo cp sdk/linux/50-usbcan.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload
+# then unplug and replug the USBCAN adapter (or run `sudo udevadm trigger`).
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="0471", ATTRS{idProduct}=="1200", GROUP="users", MODE="0666"

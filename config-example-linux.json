@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "zlg-can": {
+      "command": "/usr/bin/python3",
+      "args": [
+        "-I",
+        "/opt/zlgcan-mcp/run_server.py",
+        "--dll-dir",
+        "/opt/zlgcan-mcp/sdk"
+      ]
+    }
+  }
+}
