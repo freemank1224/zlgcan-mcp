@@ -1,9 +1,11 @@
-# ZLG USB-CAN MCP Server（周立功 USB-CAN 自动协议分析）
+# ZLG USB-CAN MCP Server
 
 零依赖（纯 Python 标准库）的 **MCP Server**，把周立功 ZLG USB-CAN 设备的二次开发 SDK
 （`zlgcan.dll` 的 `ZCAN_*` 统一接口、`ControlCAN.dll` 的 `VCI_*` 传统接口）封装成 25 个
 `can_*` 工具，让任何支持 MCP 的 AI Agent 都能进行**自动 CAN 协议分析与开发**：
 打开设备 → 建立通道 → 后台采集 → 统计/计数器/CRC 启发式分析 → 保存日志 → （受控）发送。
+
+![测试工具运行截图](/dist/测试软件界面截图.png)
 
 ## 目录结构
 
